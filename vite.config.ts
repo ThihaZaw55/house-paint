@@ -20,7 +20,7 @@ export default defineConfig({
       }
     }
   },
-  base: "/house-paint/",
+  base: "./",
   build: {
     outDir: "docs",
   },

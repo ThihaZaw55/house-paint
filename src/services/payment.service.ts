@@ -1,4 +1,4 @@
-import type { CompleteSaleRequest, CompleteSaleResponse, VoucherResponse } from "@/types/payment";
+import type { CompleteSaleRequest, CompleteSaleResponse, VoucherResponse, PaymentSearchRequest, PaymentSearchResult } from "@/types/payment";
 import api from "./api";
 import type { ApiResponse } from "./apiResponse";
 
@@ -17,6 +17,17 @@ export const PaymentService = {
   getVoucher: async (reference: string): Promise<ApiResponse<VoucherResponse> | VoucherResponse> => {
     const response = await api.get<ApiResponse<VoucherResponse> | VoucherResponse>(
       `/payments/voucher/${encodeURIComponent(reference)}`
+    );
+
+    return response.data;
+  },
+
+  search: async (
+    payload: PaymentSearchRequest
+  ): Promise<ApiResponse<PaymentSearchResult[]> | PaymentSearchResult[]> => {
+    const response = await api.get<ApiResponse<PaymentSearchResult[]> | PaymentSearchResult[]>(
+      "/payments/search",
+      { params: payload }
     );
 
     return response.data;

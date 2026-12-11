@@ -56,6 +56,8 @@ const ProductComponent: React.FC = () => {
   const [image, setImage] = useState<StoredImageData | null>(null);
   const [tempFile, setTempFile] = useState<File | null>(null);
 
+const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
+
   useEffect(() => {
     fetchProducts();
   }, []);
@@ -364,7 +366,7 @@ console.log(payload);
                     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
                       <img
                         className="h-28 w-full rounded-xl object-cover"
-                        src={image.dataUrl || `http://localhost:8080${form.imagePath}`}
+                        src={image.dataUrl || `${BASE_URL}${form.imagePath}`}
                         alt={image.name}
                         onError={(event) => {
                           event.currentTarget.src = "https://placehold.co/500x500/f1f5f9/64748b?text=No+Image";
@@ -443,7 +445,7 @@ console.log(payload);
                           {item.imagePath ? (
                             <img
                               className="h-14 w-14 rounded-xl object-cover ring-1 ring-slate-200"
-                              src={item.imagePath.startsWith("http") ? item.imagePath : `http://localhost:8080${item.imagePath}`}
+                              src={item.imagePath.startsWith("http") ? item.imagePath : `${BASE_URL}${item.imagePath}`}
                               alt={item.imagePath.split("/").pop() || "Product image"}
                               onError={(event) => {
                                 event.currentTarget.style.display = "none";

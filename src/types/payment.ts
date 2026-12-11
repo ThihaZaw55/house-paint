@@ -60,3 +60,23 @@ export interface VoucherResponse {
   note: string;
   items: VoucherItemResponse[];
 }
+
+export interface PaymentSearchRequest {
+  paymentDate?: string;
+  invoice?: string;
+  customerName?: string;
+}
+
+export interface PaymentSearchResult {
+  paymentId?: string | number;
+  saleId?: string | number;
+  invoice?: string;
+  customerName?: string;
+  phone?: string;
+  saleDate?: string;
+  paymentDate?: string;
+  paymentMethod?: string;
+  status?: string;
+  amountPaid?: number;
+  totalAmount?: number;
+}

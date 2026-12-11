@@ -81,6 +81,9 @@ export default function PurchasePage() {
   const resetEntryForm = () => {
     setSelectedItemId("");
     setSelectedUnitId("");
+    setCostPrice("");
+    setSalePrice("");
+    setQuantity("");
   };
 
   const handleItemChange = (nextItemId: string) => {

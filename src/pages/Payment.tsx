@@ -3,7 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import PageTitle from "../components/ui/PageTitle";
 import usePayment from "../hooks/usePayment";
-import type { CompleteSaleRequest } from "@/types/payment";
+import PaymentService from "../services/payment.service";
+import type { CompleteSaleRequest, PaymentSearchResult } from "@/types/payment";
+
+const fieldClassName =
+  "h-11 w-full rounded-xl border border-slate-300 px-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-60";
 
 const PAYMENT_METHODS = [
   { value: "CASH", label: "Cash" },
@@ -66,6 +70,12 @@ export default function Payment() {
   const [discount, setDiscount] = useState(0);
   const [cash, setCash] = useState(0);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("CASH");
+  const [paymentDateFilter, setPaymentDateFilter] = useState("");
+  const [invoiceFilter, setInvoiceFilter] = useState("");
+  const [customerNameFilter, setCustomerNameFilter] = useState("");
+  const [paymentListLoading, setPaymentListLoading] = useState(false);
+  const [paymentSearchResults, setPaymentSearchResults] = useState<PaymentSearchResult[]>([]);
+  const [isPaymentSearchModalOpen, setIsPaymentSearchModalOpen] = useState(false);
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   // const tax = subtotal * 0.05;
@@ -140,11 +150,198 @@ export default function Payment() {
     }
   };
 
+  const handleSearchPayments = async () => {
+    setError(null);
+    setPaymentListLoading(true);
+
+    try {
+      const response = await PaymentService.search({
+        paymentDate: paymentDateFilter || "",
+        invoice: invoiceFilter.trim(),
+        customerName: customerNameFilter.trim(),
+      });
+      const data = Array.isArray(response)
+        ? response
+        : (response?.data ?? []);
+      setPaymentSearchResults(data);
+      setIsPaymentSearchModalOpen(true);
+    } catch (searchError: unknown) {
+      setPaymentSearchResults([]);
+      const axiosError = searchError as { response?: { data?: { message?: string } } };
+      setError(axiosError.response?.data?.message || "Failed to search payments.");
+      setIsPaymentSearchModalOpen(true);
+    } finally {
+      setPaymentListLoading(false);
+    }
+  };
+
+  const clearPaymentFilters = () => {
+    setPaymentDateFilter("");
+    setInvoiceFilter("");
+    setCustomerNameFilter("");
+    setPaymentSearchResults([]);
+    setIsPaymentSearchModalOpen(false);
+    setError(null);
+  };
+
   return (
     <div className="">
       <PageTitle title="Payments" />
 
-      <div className="grid md:grid-cols-2 gap-8">
+{/* Filters Section */}
+        <section className="rounded-2xl border border-slate-300 shadow-2xl shadow-slate-950/30">
+          <div className="px-5 py-5">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <h2 className="text-xl font-bold">Filters</h2>
+              <button
+                type="button"
+                onClick={clearPaymentFilters}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium hover:border-slate-700"
+              >
+                Clear All
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-3 md:grid-cols-4">
+              <label className="space-y-2 text-sm">
+                <span className="font-medium">Payment Date</span>
+                <input
+                  type="date"
+                  value={paymentDateFilter}
+                  onChange={(event) => setPaymentDateFilter(event.target.value)}
+                  className={fieldClassName}
+                />
+              </label>
+
+              <label className="space-y-2 text-sm">
+                <span className="font-medium">Invoice</span>
+                <input
+                  type="text"
+                  value={invoiceFilter}
+                  onChange={(event) => setInvoiceFilter(event.target.value)}
+                  placeholder="Search invoice"
+                  className={fieldClassName}
+                />
+              </label>
+
+              <label className="space-y-2 text-sm">
+                <span className="font-medium">Customer Name</span>
+                <input
+                  type="text"
+                  value={customerNameFilter}
+                  onChange={(event) => setCustomerNameFilter(event.target.value)}
+                  placeholder="Search customer name"
+                  className={fieldClassName}
+                />
+              </label>
+
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={handleSearchPayments}
+                  disabled={paymentListLoading}
+                  className="h-11 w-full rounded-xl bg-blue-500 px-4 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:bg-blue-700 disabled:opacity-60"
+                >
+                  {paymentListLoading ? "Searching..." : "Search Payments"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {isPaymentSearchModalOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+            onClick={() => setIsPaymentSearchModalOpen(false)}
+          >
+            <div
+              className="max-h-[85vh] w-full max-w-6xl overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 shadow-2xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+                <div>
+                  <h3 className="text-lg font-bold">Payment Search Results</h3>
+                  <p className="text-xs text-slate-400">{paymentSearchResults.length} record(s) found</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsPaymentSearchModalOpen(false)}
+                  className="rounded-xl border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="max-h-[65vh] overflow-auto p-6">
+                {error && (
+                  <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                    {error}
+                  </div>
+                )}
+
+                <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+                  <thead className="sticky top-0 bg-slate-950 text-xs uppercase tracking-[0.12em] text-slate-400">
+                    <tr>
+                      <th className="px-4 py-3">Payment Date</th>
+                      <th className="px-4 py-3">Invoice</th>
+                      <th className="px-4 py-3">Customer</th>
+                      <th className="px-4 py-3">Phone</th>
+                      <th className="px-4 py-3">Method</th>
+                      <th className="px-4 py-3 text-right">Amount</th>
+                      <th className="px-4 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800">
+                    {paymentSearchResults.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                          No payments found for the selected filters.
+                        </td>
+                      </tr>
+                    ) : (
+                      paymentSearchResults.map((payment, index) => (
+                        <tr key={payment.paymentId ?? payment.invoice ?? index} className="hover:bg-slate-800/50">
+                          <td className="px-4 py-3 whitespace-nowrap">{payment.paymentDate || payment.saleDate || "-"}</td>
+                          <td className="px-4 py-3">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsPaymentSearchModalOpen(false);
+                                navigate("/voucher", { state: { reference: payment.invoice } });
+                              }}
+                              className="font-medium text-blue-400 hover:underline"
+                            >
+                              {payment.invoice || "-"}
+                            </button>
+                          </td>
+                          <td className="px-4 py-3">{payment.customerName || "Walk-in Customer"}</td>
+                          <td className="px-4 py-3">{payment.phone || "-"}</td>
+                          <td className="px-4 py-3">{payment.paymentMethod || "-"}</td>
+                          <td className="px-4 py-3 text-right font-semibold">
+                            {Number(payment.amountPaid ?? payment.totalAmount ?? 0).toFixed(2)} K
+                          </td>
+                          <td className="px-4 py-3">{payment.status || "-"}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="flex justify-end border-t border-slate-800 px-6 py-4">
+                <button
+                  type="button"
+                  onClick={() => setIsPaymentSearchModalOpen(false)}
+                  className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+      <div className="mt-8 grid md:grid-cols-2 gap-8">
         <div className="bg-white p-6 rounded-xl shadow">
           <h2 className="text-xl font-semibold mb-4">Order Items</h2>
 
