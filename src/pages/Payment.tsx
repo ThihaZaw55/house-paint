@@ -163,6 +163,9 @@ export default function Payment() {
       const data = Array.isArray(response)
         ? response
         : (response?.data ?? []);
+
+        console.log(data, "Payment Search Results");
+
       setPaymentSearchResults(data);
       setIsPaymentSearchModalOpen(true);
     } catch (searchError: unknown) {
@@ -285,10 +288,10 @@ export default function Payment() {
                       <th className="px-4 py-3">Payment Date</th>
                       <th className="px-4 py-3">Invoice</th>
                       <th className="px-4 py-3">Customer</th>
-                      <th className="px-4 py-3">Phone</th>
-                      <th className="px-4 py-3">Method</th>
+                      <th className="px-4 py-3">Item</th>
+                      <th className="px-4 py-3">Quantity</th>
+                      <th className="px-4 py-3 text-right">Price</th>
                       <th className="px-4 py-3 text-right">Amount</th>
-                      <th className="px-4 py-3">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800">
@@ -300,7 +303,7 @@ export default function Payment() {
                       </tr>
                     ) : (
                       paymentSearchResults.map((payment, index) => (
-                        <tr key={payment.paymentId ?? payment.invoice ?? index} className="hover:bg-slate-800/50">
+                        <tr key={payment.saleItemId ?? index} className="hover:bg-slate-800/50">
                           <td className="px-4 py-3 whitespace-nowrap">{payment.paymentDate || payment.saleDate || "-"}</td>
                           <td className="px-4 py-3">
                             <button
@@ -315,10 +318,11 @@ export default function Payment() {
                             </button>
                           </td>
                           <td className="px-4 py-3">{payment.customerName || "Walk-in Customer"}</td>
-                          <td className="px-4 py-3">{payment.phone || "-"}</td>
-                          <td className="px-4 py-3">{payment.paymentMethod || "-"}</td>
+                          <td className="px-4 py-3">{payment.itemName || "-"}</td>
+                          <td className="px-4 py-3">{payment.quantity || "-"}</td>
+                          <td className="px-4 py-3 text-right font-semibold">{payment.salesPrice || "-"}</td>
                           <td className="px-4 py-3 text-right font-semibold">
-                            {Number(payment.amountPaid ?? payment.totalAmount ?? 0).toFixed(2)} K
+                            {(Number(payment.quantity ?? 0) * Number(payment.salesPrice ?? 0)).toFixed(2)} K
                           </td>
                           <td className="px-4 py-3">{payment.status || "-"}</td>
                         </tr>

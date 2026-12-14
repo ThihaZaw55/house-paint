@@ -68,15 +68,19 @@ export interface PaymentSearchRequest {
 }
 
 export interface PaymentSearchResult {
-  paymentId?: string | number;
   saleId?: string | number;
+  saleItemId?: string | number;
   invoice?: string;
+  paymentId?: string | number;
+  paymentDate?: string;
   customerName?: string;
   phone?: string;
   saleDate?: string;
-  paymentDate?: string;
   paymentMethod?: string;
   status?: string;
   amountPaid?: number;
   totalAmount?: number;
+  itemName?: string,
+	quantity?: number,
+	salesPrice?: number
 }
