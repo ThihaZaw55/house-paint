@@ -116,14 +116,14 @@ export default function Sidebar() {
           <SidebarItem icon={ReceiptText} label="Voucher" open={open} />
         </NavLink>
 
-        {/* <NavLink
+        <NavLink
           className={({ isActive }) =>
             `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
           }
-          to="/personalInfoPage"
+          to="/returnProduct"
         >
-          <SidebarItem icon={BanknoteArrowUp} label="personalInfo" open={open} />
-        </NavLink> */}
+          <SidebarItem icon={ReceiptText} label="Return Product" open={open} />
+        </NavLink>
         
       </nav>
     </aside>

@@ -251,10 +251,10 @@ export default function PurchasePage() {
   const loading = productsLoading || itemLoading || unitLoading;
 
   return (
-    <main className="min-h-screen px-2 py-4 md:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <main className="min-h-screen px-4 py-4 md:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-4">
         <div>
-          <PageTitle title="Products" />
+          <PageTitle title="Purchase" />
         </div>
 
         <ErrorPopup

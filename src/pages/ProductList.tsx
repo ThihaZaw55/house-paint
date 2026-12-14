@@ -75,7 +75,7 @@ export default function ProductList() {
   const availableCount = normalizedProducts.filter((product) => Number(product.stockQuantity ?? 0) > 0).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-6 md:px-6 lg:px-8">
+    <div className="min-h-screen px-4 py-4 md:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <PageTitle title="Product List" />

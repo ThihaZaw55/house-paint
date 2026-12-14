@@ -12,6 +12,7 @@ import { HashRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import PersonalInfoPage from "./pages/PersonalInfoPage";
 import Voucher from "./pages/Voucher";
+import ReturnProduct from "./pages/ReturnProduct";
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="income" element={<Income />}></Route>
             <Route path="personalInfoPage" element={<PersonalInfoPage />}></Route>
             <Route path="voucher" element={<Voucher />}></Route>
+            <Route path="returnProduct" element={<ReturnProduct />}></Route>
             <Route path="*" element={<Error />} />
           </Route>
         </Routes>

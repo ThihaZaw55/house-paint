@@ -196,10 +196,10 @@ console.log(payload);
   }, 0);
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-6 md:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="min-h-screen px-4 py-4 md:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+          <div className="">
             <PageTitle title="Products"/>
           </div>
 

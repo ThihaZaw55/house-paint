@@ -188,7 +188,7 @@ export default function Payment() {
   };
 
   return (
-    <div className="">
+    <div className="px-4 py-4 md:px-6 lg:px-8">
       <PageTitle title="Payments" />
 
 {/* Filters Section */}
