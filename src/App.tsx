@@ -13,8 +13,8 @@ import { CartProvider } from "./context/CartContext";
 import PersonalInfoPage from "./pages/PersonalInfoPage";
 import Voucher from "./pages/Voucher";
 import ReturnProduct from "./pages/ReturnProduct";
-import ProductCard from "./components/ui/ProductCart";
 import ProductAddNew from "./pages/ProductAddNew";
+import PurchaseAddNew from "./pages/PurchaseAddNew";
 
 export default function App() {
   return (
@@ -34,6 +34,7 @@ export default function App() {
             <Route path="voucher" element={<Voucher />}></Route>
             <Route path="returnProduct" element={<ReturnProduct />}></Route>
             <Route path="productAddNew" element={<ProductAddNew />}></Route>
+            <Route path="purchaseAddNew" element={<PurchaseAddNew />}></Route>
             <Route path="*" element={<Error />} />
           </Route>
         </Routes>

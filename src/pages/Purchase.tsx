@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
 import ErrorPopup from "../components/ui/ErrorPopup";
 import SuccessPopup from "../components/ui/SuccessPopup";
-import useItem from "../hooks/useItem";
-import useProduct from "../hooks/useProduct";
-import { useUnits } from "../hooks/useUnit";
 import usePurchase from "@/hooks/usePurchase";
 import type { CreatePurchase, PurchaseSearch } from "@/types/purchase";
 import PageTitle from "@/components/ui/PageTitle";
+import { Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 type PurchaseCartItem = {
   id: string;
@@ -25,9 +24,8 @@ const fieldClassName =
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function PurchasePage() {
-  const { products, isLoading: productsLoading } = useProduct();
-  const { items, loading: itemLoading, error: itemError, setError: setItemError } = useItem();
-  const { units, loading: unitLoading, error: unitError, setError: setUnitError } = useUnits();
+  const navigate = useNavigate();
+
   const {
     createPurchase,
     search,
@@ -36,159 +34,54 @@ export default function PurchasePage() {
     error: purchaseError,
   } = usePurchase();
 
-  const [purchaseDate, setPurchaseDate] = useState(today());
   const [supplierName, setSupplierName] = useState("");
   const [dateFilter, setDateFilter] = useState("");
   const [supplierFilter, setSupplierFilter] = useState("");
   const [purchaseIdFilter, setpurchaseIdFilter] = useState("");
-  const [selectedItemId, setSelectedItemId] = useState("");
-  const [selectedUnitId, setSelectedUnitId] = useState("");
-  const [costPrice, setCostPrice] = useState<number | string>("");
-  const [salePrice, setSalePrice] = useState<number | string>("");
-  const [quantity, setQuantity] = useState<number | string>("");
+  // const [selectedItemId, setSelectedItemId] = useState("");
+  // const [selectedUnitId, setSelectedUnitId] = useState("");
+  // const [costPrice, setCostPrice] = useState<number | string>("");
+  // const [salePrice, setSalePrice] = useState<number | string>("");
+  // const [quantity, setQuantity] = useState<number | string>("");
   const [cart, setCart] = useState<PurchaseCartItem[]>([]);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  
+  // const selectedProduct = useMemo(
+  //   () =>
+  //     products.find(
+  //       (product) =>
+  //         String(product.itemId) === selectedItemId && String(product.unitId) === selectedUnitId,
+  //     ),
+  //   [products, selectedItemId, selectedUnitId],
+  // );
 
-  const selectedProduct = useMemo(
-    () =>
-      products.find(
-        (product) =>
-          String(product.itemId) === selectedItemId && String(product.unitId) === selectedUnitId,
-      ),
-    [products, selectedItemId, selectedUnitId],
-  );
-
-  const itemUnitOptions = useMemo(
-    () => products.filter((product) => String(product.itemId) === selectedItemId),
-    [products, selectedItemId],
-  );
+  // const itemUnitOptions = useMemo(
+  //   () => products.filter((product) => String(product.itemId) === selectedItemId),
+  //   [products, selectedItemId],
+  // );
 
   const totalCost = useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity * item.costPrice, 0),
     [cart],
   );
 
-  const getItemName = (itemId: string | number) =>
-    items.find((item) => String(item.itemId) === String(itemId))?.itemName ??
-    products.find((product) => String(product.itemId) === String(itemId))?.itemId ??
-    String(itemId);
+  // const getItemName = (itemId: string | number) =>
+  //   items.find((item) => String(item.itemId) === String(itemId))?.itemName ??
+  //   products.find((product) => String(product.itemId) === String(itemId))?.itemId ??
+  //   String(itemId);
 
-  const getUnitName = (unitId: string | number) =>
-    units.find((unit) => String(unit.unitId) === String(unitId))?.unitName ?? String(unitId);
+  // const getUnitName = (unitId: string | number) =>
+  //   units.find((unit) => String(unit.unitId) === String(unitId))?.unitName ?? String(unitId);
 
-  const resetEntryForm = () => {
-    setSelectedItemId("");
-    setSelectedUnitId("");
-    setCostPrice("");
-    setSalePrice("");
-    setQuantity("");
-  };
-
-  const handleItemChange = (nextItemId: string) => {
-    setSelectedItemId(nextItemId);
-    const firstProductForItem = products.find((product) => String(product.itemId) === nextItemId);
-    const nextUnitId = firstProductForItem ? String(firstProductForItem.unitId) : "";
-    setSelectedUnitId(nextUnitId);
-
-    if (firstProductForItem) {
-      setCostPrice(firstProductForItem.costPrice ?? "");
-      setSalePrice(firstProductForItem.salePrice ?? "");
-      setQuantity(firstProductForItem.stockQuantity ?? "");
-    } else {
-      setCostPrice("");
-      setSalePrice("");
-      setQuantity("");
-    }
-  };
-
-  const handleUnitChange = (nextUnitId: string) => {
-    setSelectedUnitId(nextUnitId);
-    const product = products.find(
-      (entry) => String(entry.itemId) === selectedItemId && String(entry.unitId) === nextUnitId,
-    );
-
-    if (product) {
-      setCostPrice(product.costPrice ?? "");
-      setSalePrice(product.salePrice ?? "");
-    }
-  };
-
-  const addItemToCart = () => {
-    setError(null);
-    setMessage(null);
-
-    if (!selectedItemId || !selectedUnitId) {
-      setError("Please select a paint item and unit before adding to the list.");
-      return;
-    }
-
-    const parsedCostPrice = Number(costPrice);
-    const parsedSalePrice = Number(salePrice);
-    const parsedQuantity = Number(quantity);
-
-    if (!Number.isFinite(parsedCostPrice) || parsedCostPrice < 0) {
-      setError("Cost price must be a valid number.");
-      return;
-    }
-
-    if (!Number.isFinite(parsedSalePrice) || parsedSalePrice < 0) {
-      setError("Sale price must be a valid number.");
-      return;
-    }
-
-    if (!Number.isFinite(parsedQuantity) || parsedQuantity <= 0) {
-      setError("Quantity must be greater than zero.");
-      return;
-    }
-
-    const product = products.find(
-      (entry) => String(entry.itemId) === selectedItemId && String(entry.unitId) === selectedUnitId,
-    );
-
-    if (!product) {
-      setError("The selected paint item and unit combination is not available.");
-      return;
-    }
-
-    const itemName = getItemName(product.itemId);
-    const unitName = getUnitName(product.unitId);
-
-    setCart((currentCart) => {
-      const existingItemIndex = currentCart.findIndex(
-        (item) => item.productId === product.productId,
-      );
-
-      if (existingItemIndex >= 0) {
-        const updatedCart = [...currentCart];
-        updatedCart[existingItemIndex] = {
-          ...updatedCart[existingItemIndex],
-          quantity: updatedCart[existingItemIndex].quantity + parsedQuantity,
-          costPrice: parsedCostPrice,
-          salePrice: parsedSalePrice,
-        };
-        return updatedCart;
-      }
-
-      return [
-        ...currentCart,
-        {
-          id: `${product.productId}-${Date.now()}`,
-          productId: product.productId,
-          itemName,
-          unitName,
-          quantity: parsedQuantity,
-          costPrice: parsedCostPrice,
-          salePrice: parsedSalePrice,
-          purchaseDate,
-        },
-      ];
-    });
-
-    setMessage("Item added to purchase list.");
-    resetEntryForm();
-  };
+  // const resetEntryForm = () => {
+  //   setSelectedItemId("");
+  //   setSelectedUnitId("");
+  //   setCostPrice("");
+  //   setSalePrice("");
+  //   setQuantity("");
+  // };
 
   const removeItemFromCart = (id: string) => {
     setCart((currentCart) => currentCart.filter((item) => item.id !== id));
@@ -212,11 +105,6 @@ export default function PurchasePage() {
   const handleSavePurchase = async () => {
     const cleanedSupplierName = supplierName.trim();
 
-    if (!purchaseDate) {
-      setError("Please select a purchase date.");
-      return;
-    }
-
     if (!Array.isArray(cart) || cart.length === 0) {
       setError("Your purchase list is empty. Add at least one item before saving.");
       return;
@@ -225,7 +113,7 @@ export default function PurchasePage() {
     const payload: CreatePurchase = {
       supplierName: cleanedSupplierName || "SUPPLIER-N/A",
       totalCost: Number(totalCost.toFixed(2)),
-      purchaseDate,
+      purchaseDate: today(),
       purchaseItems: cart.map((item) => ({
         productId: item.productId,
         buyQuantity: item.quantity,
@@ -240,7 +128,7 @@ export default function PurchasePage() {
         setMessage("Purchase saved successfully.");
         setCart([]);
         setSupplierName("");
-        resetEntryForm();
+       // resetEntryForm();
       }
     } catch (err) {
       console.error("Error saving purchase:", err);
@@ -248,21 +136,29 @@ export default function PurchasePage() {
     }
   };
 
-  const loading = productsLoading || itemLoading || unitLoading;
+//  const loading = productsLoading || itemLoading || unitLoading;
 
   return (
     <main className="min-h-screen px-4 py-4 md:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-4">
-        <div>
-          <PageTitle title="Purchase" />
-        </div>
+        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+  <PageTitle title="Purchases" />
+  <button
+    type="button"
+    onClick={() => navigate('/purchaseAddNew')}
+    className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+  >
+    <Plus className="h-4 w-4 shrink-0" />
+    <span>Add Purchase</span>
+  </button>
+</div>
 
         <ErrorPopup
-          error={error ?? itemError ?? unitError ?? purchaseError}
+          error={error ?? purchaseError}
           setError={(nextValue) => {
             setError(nextValue);
-            setItemError(nextValue);
-            setUnitError(nextValue);
+            //setItemError(nextValue);
+           // setUnitError(nextValue);
           }}
         />
         <SuccessPopup message={message} setMessage={setMessage} />
@@ -332,132 +228,6 @@ export default function PurchasePage() {
               </div>
             </div>
           </div>
-        </section>
-
-        {/* Purchase Entry Section */}
-        <section className="rounded-2xl border border-slate-800 p-5 shadow-2xl shadow-slate-950/30 md:p-6">
-          <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="text-xl font-bold">Purchase Entry</h2>
-            </div>
-            <div className="rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-green-500">
-              {cart.length} item(s) in cart
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-            <label className="space-y-2 text-sm xl:col-span-1">
-              <span className="font-medium">Purchase Date</span>
-              <input
-                type="date"
-                value={purchaseDate}
-                onChange={(event) => setPurchaseDate(event.target.value)}
-                className={fieldClassName}
-              />
-            </label>
-
-            <label className="space-y-2 text-sm xl:col-span-1">
-              <span className="font-medium">Supplier Name</span>
-              <input
-                value={supplierName}
-                onChange={(event) => setSupplierName(event.target.value)}
-                placeholder="Supplier name"
-                className={fieldClassName}
-              />
-            </label>
-
-            <label className="space-y-2 text-sm xl:col-span-1">
-              <span className="font-medium">Paint Item</span>
-              <select
-                value={selectedItemId}
-                onChange={(event) => handleItemChange(event.target.value)}
-                disabled={loading}
-                className={fieldClassName}
-              >
-                <option value="">{loading ? "Loading items..." : "Select an item"}</option>
-                {items.map((item) => (
-                  <option key={item.itemId} value={item.itemId}>
-                    {item.itemName}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="space-y-2 text-sm xl:col-span-1">
-              <span className="font-medium">Unit</span>
-              <select
-                value={selectedUnitId}
-                onChange={(event) => handleUnitChange(event.target.value)}
-                disabled={!selectedItemId || loading}
-                className={fieldClassName}
-              >
-                <option value="">{selectedItemId ? "Select a unit" : "Choose item first"}</option>
-                {itemUnitOptions.map((product) => (
-                  <option key={product.unitId} value={product.unitId}>
-                    {getUnitName(product.unitId)}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="space-y-2 text-sm">
-              <span className="font-medium">Cost Price</span>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={costPrice}
-                onChange={(event) => setCostPrice(event.target.value)}
-                placeholder="0.00"
-                className={fieldClassName}
-              />
-            </label>
-
-            <label className="space-y-2 text-sm">
-              <span className="font-medium">Sale Price</span>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={salePrice}
-                onChange={(event) => setSalePrice(event.target.value)}
-                placeholder="0.00"
-                className={fieldClassName}
-              />
-            </label>
-
-            <label className="space-y-2 text-sm">
-              <span className="font-medium">Quantity</span>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={quantity}
-                onChange={(event) => setQuantity(event.target.value)}
-                placeholder="1"
-                className={fieldClassName}
-              />
-            </label>
-
-            <div className="flex items-end xl:col-span-1">
-              <button
-                type="button"
-                onClick={addItemToCart}
-                className="h-11 w-full rounded-xl bg-blue-500 px-4 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:bg-blue-700"
-              >
-                Add Item
-              </button>
-            </div>
-          </div>
-
-          {selectedProduct && (
-            <div className="mt-5 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-200">
-              Selected product:{" "}
-              <span className="font-semibold">
-                {getItemName(selectedProduct.itemId)} / {getUnitName(selectedProduct.unitId)}
-              </span>
-            </div>
-          )}
         </section>
 
         {/* Purchase Cart Section */}

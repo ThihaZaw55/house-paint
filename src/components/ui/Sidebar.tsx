@@ -10,122 +10,84 @@ import {
   ShoppingBasket,
   Menu,
   ReceiptText,
+  PackageArrowBendUpLeft,
 } from "lucide-react";
 import { useState } from "react";
 import Logo from "../../assets/Logo.jpg";
 import { useCart } from "../../context/CartContext";
 
+const navigation = [
+  { to: "/productlist", label: "Product List", icon: ShoppingCart },
+  { to: "/payment", label: "Payment", icon: CircleDollarSign, badge: true },
+  { to: "/purchase", label: "Purchase", icon: ShoppingBasket },
+  { to: "/product", label: "Product", icon: Box },
+  { to: "/item", label: "Item", icon: PaintbrushVertical },
+  { to: "/unit", label: "Unit", icon: Boxes },
+  { to: "/voucher", label: "Voucher", icon: ReceiptText },
+  { to: "/returnProduct", label: "Return Product", icon: PackageArrowBendUpLeft },
+  { to: "/income", label: "Income", icon: BanknoteArrowUp },
+];
+
 export default function Sidebar() {
   const { cartCount } = useCart();
   const [open, setOpen] = useState(true);
+
   return (
     <aside
-      className={`sticky top-0 h-screen bg-white shadow-lg transition-all duration-300 ${
-        open ? "w-35" : "w-15"
-      }`}
+      className={`z-20 flex h-dvh shrink-0 flex-col border-r border-slate-200/90 bg-white shadow-[8px_0_24px_rgba(15,23,42,0.03)] transition-[width] duration-300 ${open ? "w-60" : "w-20"}`}
     >
-      <div className="flex items-center justify-between p-2 border-b">
-        {open && (
-            <img
-              src={Logo}
-              alt="Logo"
-              className="h-10 w-10 rounded-full"
-            />
-        )}
-        <Menu className="cursor-pointer" onClick={() => setOpen(!open)} />
+      <div className="flex h-16 shrink-0 items-center border-b border-slate-200/80 px-3">
+        <div className={`flex min-w-0 flex-1 items-center ${open ? "gap-3" : "justify-center"}`}>
+          {open && (
+            <>
+              <img src={Logo} alt="House Paint" className="h-10 w-10 shrink-0 rounded-xl object-cover ring-1 ring-slate-200" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-900">House Paint</p>
+                <p className="text-xs text-slate-400">Management</p>
+              </div>
+            </>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          title={open ? "Collapse sidebar" : "Expand sidebar"}
+          aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
       </div>
 
-      <nav className="mt-2 space-y-2">
-        <NavLink
-          to="/productlist"
-          className={({ isActive }) =>
-            `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
-          }
-        >
-          <SidebarItem icon={ShoppingCart} label="Product List" open={open} />
-        </NavLink>
-
-        <NavLink
-          className={({ isActive }) =>
-            `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
-          }
-          to="/payment"
-        >
-          <SidebarItem
-            icon={CircleDollarSign}
-            label="Payment"
-            open={open}
-            badgeCount={cartCount}
-          />
-        </NavLink>
-
-        <NavLink
-          className={({ isActive }) =>
-            `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
-          }
-          to="/purchase"
-        >
-          <SidebarItem
-            icon={ShoppingBasket}
-            label="Purchase"
-            open={open}
-    
-          />
-        </NavLink>
-
-        <NavLink
-          className={({ isActive }) =>
-            `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
-          }
-          to="/product"
-        >
-          <SidebarItem icon={Box} label="Product" open={open} />
-        </NavLink>
-        <NavLink
-          className={({ isActive }) =>
-            `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
-          }
-          to="/item"
-        >
-          <SidebarItem icon={PaintbrushVertical} label="Item" open={open} />
-        </NavLink>
-        <NavLink
-          className={({ isActive }) =>
-            `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
-          }
-          to="/unit"
-        >
-          <SidebarItem icon={Boxes} label="Unit" open={open} />
-        </NavLink>
-        
-        <NavLink
-          className={({ isActive }) =>
-            `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
-          }
-          to="/income"
-        >
-          <SidebarItem icon={BanknoteArrowUp} label="Income" open={open} />
-        </NavLink>
-
-        <NavLink
-          className={({ isActive }) =>
-            `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
-          }
-          to="/voucher"
-        >
-          <SidebarItem icon={ReceiptText} label="Voucher" open={open} />
-        </NavLink>
-
-        <NavLink
-          className={({ isActive }) =>
-            `block rounded-lg ${isActive ? "bg-gray-100" : "hover:bg-gray-100"}`
-          }
-          to="/returnProduct"
-        >
-          <SidebarItem icon={ReceiptText} label="Return Product" open={open} />
-        </NavLink>
-        
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+        {navigation.map(({ to, label, icon, badge }) => (
+          <NavLink
+            key={to}
+            to={to}
+            title={!open ? label : undefined}
+            className={({ isActive }) =>
+              `group block rounded-xl transition-colors ${
+                isActive
+                  ? "bg-blue-50 text-blue-700"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+              }`
+            }
+          >
+            <SidebarItem
+              icon={icon}
+              label={label}
+              open={open}
+              badgeCount={badge ? cartCount : undefined}
+            />
+          </NavLink>
+        ))}
       </nav>
+
+      {open && (
+        <div className="border-t border-slate-200/80 p-4">
+          <p className="text-xs text-slate-400">SiThu UPG Paint</p>
+        </div>
+      )}
     </aside>
   );
 }

@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import PageTitle from "../components/ui/PageTitle";
-import PaymentService from "../services/payment.service";
 import type { PaymentSearchResult } from "../types/payment";
+import { ReturnProductService } from "@/services/returnProduct.service";
 
 type ReturnQuantity = Record<string, number>;
 
@@ -79,12 +79,13 @@ const ReturnProduct: React.FC = () => {
     setReturnQuantities({});
 
     try {
-      const response = await PaymentService.search({
+      const response = await ReturnProductService.search({
         paymentDate,
         invoice: invoice.trim(),
         customerName: customerName.trim(),
       });
       const data = Array.isArray(response) ? response : response.data ?? [];
+      console.log("Search results:", data);
       setSearchResults(data);
       if (data.length === 0) setError("No matching sales were found.");
     } catch (searchError: unknown) {

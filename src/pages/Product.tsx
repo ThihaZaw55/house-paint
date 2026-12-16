@@ -1,32 +1,13 @@
-import React, { useState, useEffect, useRef} from "react";
+import React, { useEffect } from "react";
 import PageTitle from "../components/ui/PageTitle";
-import useItem from "../hooks/useItem";
-import { useUnits } from "../hooks/useUnit";
-import type {
-  Product,
-  StoredImageData,
-} from "../types/product";
+import type { Product } from "../types/product";
 import useProduct from "@/hooks/useProduct";
 import ErrorPopup from "../components/ui/ErrorPopup";
 import SuccessPopup from "../components/ui/SuccessPopup";
 import { useNavigate } from "react-router-dom";
-
-// 1. Value များအားလုံးကို null / undefined မဟုတ်ဘဲ Empty String သို့မဟုတ် 0 ဖြင့် စတင်ပေးပါ
-const INITIAL_FORM_STATE: Product = {
-  productId: 0,
-  itemId: "",
-  unitId: "",
-  category: "",
-  stockQuantity: "",
-  costPrice: "",
-  salePrice: "",
-  description: "",
-  createdDate: "",
-  imagePath: "",
-};
+import { Plus } from "lucide-react";
 
 const ProductComponent: React.FC = () => {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const navigate = useNavigate();
   const {
     products,
@@ -39,83 +20,22 @@ const ProductComponent: React.FC = () => {
     deleteProduct,
   } = useProduct();
 
-  const { items, loading: itemLoading } = useItem();
-  const { units, loading: unitLoading } = useUnits();
-  
- // const paintOptions = items.map((item) => ({ id: item.itemId, item: item.itemName }));
- // const unitOptions = units.map((unit) => ({ id: unit.unitId, unit: unit.unitName }));
-  
-  //const [products, setproducts] = useState<Product[]>([]);
-  //const [isLoading, setIsLoading] = useState<boolean>(true);
+  const handleEdit = (item: Product) => {
+    navigate("/productAddNew", { state: { product: item } });
+  };
 
-  const [form, setForm] = useState<Product>(INITIAL_FORM_STATE);
-  const [isEditing, setIsEditing] = useState(false);
-
-  const [image, setImage] = useState<StoredImageData | null>(null);
-  const [tempFile, setTempFile] = useState<File | null>(null);
+  const handleDelete = async (id: number) => {
+    if (!window.confirm("Are you sure you want to delete this product?")) return;
+    await deleteProduct(id);
+  };
 
 const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    void fetchProducts();
+  }, [fetchProducts]);
 
-  // const handleChange = (
-  //   e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  // ) => {
-  //   const { name, value, type } = e.target;
-  //   if (type === "number") {
-  //     setForm((prev) => ({
-  //       ...prev,
-  //       [name]: value === "" ? "" : Number(value),
-  //     }));
-  //     return;
-  //   }
-  //   setForm((prev) => ({ ...prev, [name]: value }));
-  // };
-
-  const handleNew = () => {
-    setForm(INITIAL_FORM_STATE);
-    setImage(null);
-    setTempFile(null);
-    setIsEditing(false);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  // 2. handleEdit တွင် DB မှ null / undefined ပါလာပါက empty string ("") သို့ မဖြစ်မနေ ပြောင်းပေးပါ
-  const handleEdit = (item: Product) => {
-    setForm({
-      productId: item.productId ?? 0,
-      itemId: item.itemId ?? "",
-      unitId: item.unitId ?? "",
-      category: item.category ?? "",
-      stockQuantity: item.stockQuantity ?? "",
-      costPrice: item.costPrice ?? "",
-      salePrice: item.salePrice ?? "",
-      description: item.description ?? "",
-      createdDate: item.createdDate ?? "",
-      imagePath: item.imagePath ?? "",
-    });
-    setIsEditing(true);
-    if (item.imagePath) {
-      setImage({ name: item.imagePath, dataUrl: "" });
-    } else {
-      setImage(null);
-    }
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this product?")) return;
-
-    const success = await deleteProduct(id);
-    if (success && isEditing) {
-      handleNew();
-    }
-  };
-
-  const isTableLoading = isLoading || itemLoading || unitLoading;
+  const isTableLoading = isLoading;
   const totalProducts = products.length;
   const lowStockProducts = products.filter(
     (item) => Number(item.stockQuantity ?? 0) <= 10
@@ -129,23 +49,18 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
   return (
     <div className="min-h-screen px-4 py-4 md:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="">
+        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+
             <PageTitle title="Products"/>
+            <button
+              type="button"
+              onClick={() => navigate('/productAddNew')}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+            >
+              <Plus className="h-4 w-4 shrink-0" />
+              <span>Add Product</span>
+            </button>
           </div>
-
-          <div> 
-              <button
-                type="button"
-                onClick={() => navigate('/productAddNew')}
-                className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
-              >
-                 Add Product
-              </button>
-          </div>
-
-         
-        </div>
 
         <ErrorPopup error={error} setError={setError} />
         <SuccessPopup message={message} setMessage={setMessage} />

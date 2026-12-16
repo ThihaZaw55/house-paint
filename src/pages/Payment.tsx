@@ -113,10 +113,10 @@ export default function Payment() {
         discountPrice: 0,
       })),
     };
-    console.log("Complete Sale Payload:", payload);
+
     const response = await completePayment(payload);
     const voucherData = response?.data;
-    console.log("Complete Sale Response:", voucherData);
+
     if (response && response.success) {
       const nextSequence = invoiceSequence + 1;
       const updatedSequences = {
@@ -135,7 +135,6 @@ export default function Payment() {
       clearCart();
       setMessage(response.message || "Payment completed successfully.");
 
-      
       // const voucherReference =
       //   response.data?.paymentId?.toString() ||
       //   response.data?.saleId?.toString() ||
@@ -163,8 +162,6 @@ export default function Payment() {
       const data = Array.isArray(response)
         ? response
         : (response?.data ?? []);
-
-        console.log(data, "Payment Search Results");
 
       setPaymentSearchResults(data);
       setIsPaymentSearchModalOpen(true);

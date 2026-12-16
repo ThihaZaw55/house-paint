@@ -110,7 +110,7 @@ export const UnitPage: React.FC = () => {
               disabled={actionLoading}
               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
             >
-              {actionLoading ? "Processing..." : editId !== null ? "Update Unit" : "Save Unit"}
+              {actionLoading ? "Processing..." : editId !== null ? "Update Unit" : "Add Unit"}
             </button>
           </div>
         </form>

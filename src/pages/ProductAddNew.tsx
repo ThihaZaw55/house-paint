@@ -12,6 +12,7 @@ import useProduct from "@/hooks/useProduct";
 import ErrorPopup from "../components/ui/ErrorPopup";
 import SuccessPopup from "../components/ui/SuccessPopup";
 import { useNavigate } from "react-router-dom";
+import { ArrowLeftToLine } from "lucide-react";
 
 // 1. Value များအားလုံးကို null / undefined မဟုတ်ဘဲ Empty String သို့မဟုတ် 0 ဖြင့် စတင်ပေးပါ
 const INITIAL_FORM_STATE: Product = {
@@ -41,8 +42,8 @@ const ProductComponent: React.FC = () => {
     
   } = useProduct();
 
-  const { items, loading: itemLoading } = useItem();
-   const { units, loading: unitLoading } = useUnits();
+  const { items } = useItem();
+   const { units } = useUnits();
   
   const paintOptions = items.map((item) => ({ id: item.itemId, item: item.itemName }));
   const unitOptions = units.map((unit) => ({ id: unit.unitId, unit: unit.unitName }));
@@ -97,55 +98,30 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
       setError("Select Unit")
       return;
     }
-    console.log("Unit "+form.unitId)
-    const payload = {
-      itemId: String(form.itemId),
-      unitId: String(form.unitId),
-      category: form.category,
-      stockQuantity: Number(form.stockQuantity),
-      costPrice: Number(form.costPrice),
-      salePrice: Number(form.salePrice),
-      description: form.description || "",
-      createdDate: form.createdDate || new Date().toISOString(),
-      imagePath: form.imagePath || "",
-    };
-console.log(payload);
-    const success = await saveProduct(isEditing ? form.productId : null, payload, tempFile);
-    if (success) {
-      handleNew();
-    }
+try{
+  const payload = {
+    itemId: String(form.itemId),
+    unitId: String(form.unitId),
+    category: form.category,
+    stockQuantity: Number(form.stockQuantity),
+    costPrice: Number(form.costPrice),
+    salePrice: Number(form.salePrice),
+    description: form.description || "",
+    createdDate: form.createdDate || new Date().toISOString(),
+    imagePath: form.imagePath || "",
   };
 
-  // 2. handleEdit တွင် DB မှ null / undefined ပါလာပါက empty string ("") သို့ မဖြစ်မနေ ပြောင်းပေးပါ
-//   const handleEdit = (item: Product) => {
-//     setForm({
-//       productId: item.productId ?? 0,
-//       itemId: item.itemId ?? "",
-//       unitId: item.unitId ?? "",
-//       category: item.category ?? "",
-//       stockQuantity: item.stockQuantity ?? "",
-//       costPrice: item.costPrice ?? "",
-//       salePrice: item.salePrice ?? "",
-//       description: item.description ?? "",
-//       createdDate: item.createdDate ?? "",
-//       imagePath: item.imagePath ?? "",
-//     });
-//     setIsEditing(true);
-//     if (item.imagePath) {
-//       setImage({ name: item.imagePath, dataUrl: "" });
-//     } else {
-//       setImage(null);
-//     }
-//   };
-
-//   const handleDelete = async (id: number) => {
-//     if (!confirm("Are you sure you want to delete this product?")) return;
-
-//     const success = await deleteProduct(id);
-//     if (success && isEditing) {
-//       handleNew();
-//     }
-//   };
+  const success = await saveProduct(isEditing ? form.productId : null, payload, tempFile);
+  if (success) {
+    handleNew();
+  }
+  navigate("/product");
+}catch (error) {
+  console.error("Error saving product:", error);
+  setError("Failed to save product. Please try again.");
+  navigate("/productAddNew");
+}
+  };
 
   const handleChooseImageClick = () => {
     fileInputRef.current?.click();
@@ -184,31 +160,21 @@ console.log(payload);
     }
   };
 
-//   const isTableLoading = isLoading || itemLoading || unitLoading;
-//   const totalProducts = products.length;
-//   const lowStockProducts = products.filter(
-//     (item) => Number(item.stockQuantity ?? 0) <= 10
-//   ).length;
-//   const inventoryValue = products.reduce((sum, item) => {
-//     const stock = Number(item.stockQuantity ?? 0);
-//     const cost = Number(item.costPrice ?? 0);
-//     return sum + stock * cost;
-//   }, 0);
-
   return (
     <div className="min-h-screen px-4 py-4 md:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-4">
-         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
             
                 <PageTitle title="Add New Product"/>
             
-              <button
-                type="button"
-                onClick={() => navigate('/product')}
-                className="rounded-xl bg-gray-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-gray-400"
-              >
-                 Back Product Page
-              </button>
+                <button
+            type="button"
+            onClick={() => navigate('/product')}
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+          >
+            <ArrowLeftToLine className="h-4 w-4 shrink-0" />
+            <span>Back to Product</span>
+          </button>
           
        </div>
         <ErrorPopup error={error} setError={setError} />

@@ -57,3 +57,14 @@ export interface CreatePurchaseItem {
 export interface UpdatePurchase extends Partial<Purchase> {
     purchaseId: number;
 }
+
+export interface PurchaseCartItem {
+  id: string;
+  productId: number;
+  itemName: string;
+  unitName: string;
+  quantity: number;
+  costPrice: number;
+  salePrice: number;
+  purchaseDate: string;
+};
