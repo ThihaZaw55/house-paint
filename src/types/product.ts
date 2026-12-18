@@ -11,6 +11,21 @@ export interface Product {
   imagePath?: string;
 }
 
+export interface GetProduct {
+  productId: number;
+  itemId: string;
+  itemName: string;
+  unitId: string;
+  unitName: string;
+  category: string;
+  stockQuantity: number | string;
+  costPrice: number | string;
+  salePrice: number | string;
+  description: string;
+  createdDate: string;
+  imagePath?: string;
+}
+
 export interface CreateProduct {
   itemId: string;
   unitId: string;

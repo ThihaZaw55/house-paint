@@ -33,8 +33,10 @@ export default function App() {
             <Route path="personalInfoPage" element={<PersonalInfoPage />}></Route>
             <Route path="voucher" element={<Voucher />}></Route>
             <Route path="returnProduct" element={<ReturnProduct />}></Route>
-            <Route path="productAddNew" element={<ProductAddNew />}></Route>
+            <Route path="productAddNew" element={<ProductAddNew />} key="new"></Route>
+            <Route path="productAddNew/:id" element={<ProductAddNew key="edit"/>}></Route>
             <Route path="purchaseAddNew" element={<PurchaseAddNew />}></Route>
+            
             <Route path="*" element={<Error />} />
           </Route>
         </Routes>

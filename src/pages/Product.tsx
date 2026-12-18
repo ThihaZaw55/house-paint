@@ -1,14 +1,18 @@
-import React, { useEffect } from "react";
+import React, { useState } from "react";
 import PageTitle from "../components/ui/PageTitle";
 import type { Product } from "../types/product";
 import useProduct from "@/hooks/useProduct";
 import ErrorPopup from "../components/ui/ErrorPopup";
 import SuccessPopup from "../components/ui/SuccessPopup";
 import { useNavigate } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+
+const PAGE_SIZE = 10;
 
 const ProductComponent: React.FC = () => {
   const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const {
     products,
     isLoading,
@@ -16,12 +20,13 @@ const ProductComponent: React.FC = () => {
     setError,
     message,
     setMessage,
-    fetchProducts,
     deleteProduct,
   } = useProduct();
 
-  const handleEdit = (item: Product) => {
-    navigate("/productAddNew", { state: { product: item } });
+  const handleEdit = (id: number) => {
+    navigate(`/productAddNew/${id}`);
+    
+    //console.log("Editing product:", item);
   };
 
   const handleDelete = async (id: number) => {
@@ -30,10 +35,6 @@ const ProductComponent: React.FC = () => {
   };
 
 const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
-
-  useEffect(() => {
-    void fetchProducts();
-  }, [fetchProducts]);
 
   const isTableLoading = isLoading;
   const totalProducts = products.length;
@@ -45,6 +46,29 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
     const cost = Number(item.costPrice ?? 0);
     return sum + stock * cost;
   }, 0);
+
+  const filteredProducts = products.filter((product) => {
+    const row = product as Product & { itemName?: string; unitName?: string };
+    const query = search.trim().toLowerCase();
+    if (!query) return true;
+
+    return [
+      product.productId,
+      row.itemName,
+      product.itemId,
+      row.unitName,
+      product.unitId,
+      product.stockQuantity,
+      product.costPrice,
+      product.salePrice,
+      product.description,
+    ].some((value) => String(value ?? "").toLowerCase().includes(query));
+  });
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const page = Math.min(currentPage, totalPages);
+  const pageProducts = filteredProducts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const firstVisibleRow = filteredProducts.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const lastVisibleRow = Math.min(page * PAGE_SIZE, filteredProducts.length);
 
   return (
     <div className="min-h-screen px-4 py-4 md:px-6 lg:px-8">
@@ -67,7 +91,7 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
 
       
         <div className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-[0_12px_30px_rgba(15,23,42,0.04)]">
-          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
+          <div className="flex flex-col gap-4 border-b border-slate-200 bg-slate-50 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
             
              <div className="flex flex-wrap items-center gap-3">
             <div className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2 shadow-sm">
@@ -83,7 +107,20 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
               <p className="mt-1 text-lg font-bold text-emerald-700">{inventoryValue.toLocaleString()} Ks</p>
             </div>
           </div>
-           
+            <label className="relative block w-full lg:max-w-xs">
+              <span className="sr-only">Search products</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search products..."
+                className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              />
+            </label>
           </div>
 
           <div className="overflow-x-auto">
@@ -109,14 +146,14 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
                       Loading products...
                     </td>
                   </tr>
-                ) : products.length === 0 ? (
+                ) : filteredProducts.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="py-10 text-center text-slate-400">
-                      No products added yet.
+                      {products.length === 0 ? "No products added yet." : "No products match your search."}
                     </td>
                   </tr>
                 ) : (
-                  products.map((item) => {
+                  pageProducts.map((item) => {
                     const row = item as Product & { itemName?: string; unitName?: string };
                     const stock = Number(item.stockQuantity ?? 0);
                     const hasLowStock = stock <= 10;
@@ -160,7 +197,7 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
                           <div className="flex justify-center gap-2">
                             <button
                               type="button"
-                              onClick={() => handleEdit(item)}
+                              onClick={() => handleEdit(item.productId)}
                               className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-amber-600"
                             >
                               Edit
@@ -180,6 +217,34 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row">
+            <p className="text-sm text-slate-500">
+              Showing {firstVisibleRow}–{lastVisibleRow} of {filteredProducts.length} products
+            </p>
+            <nav aria-label="Product table pagination" className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCurrentPage(page - 1)}
+                disabled={page <= 1}
+                className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Previous
+              </button>
+              <span className="min-w-20 text-center text-sm font-medium text-slate-600">
+                Page {page} of {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() => setCurrentPage(page + 1)}
+                disabled={page >= totalPages}
+                className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </nav>
           </div>
         </div>
       </div>

@@ -11,7 +11,7 @@ import InputPrice from "../components/ui/InputPrice";
 import useProduct from "@/hooks/useProduct";
 import ErrorPopup from "../components/ui/ErrorPopup";
 import SuccessPopup from "../components/ui/SuccessPopup";
-import { useNavigate } from "react-router-dom";
+import {useNavigate, useParams } from "react-router-dom";
 import { ArrowLeftToLine } from "lucide-react";
 
 // 1. Value များအားလုံးကို null / undefined မဟုတ်ဘဲ Empty String သို့မဟုတ် 0 ဖြင့် စတင်ပေးပါ
@@ -30,26 +30,28 @@ const INITIAL_FORM_STATE: Product = {
 
 const ProductComponent: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+  const {id} = useParams();
+
   const {
-    
     error,
     setError,
     message,
     setMessage,
-    fetchProducts,
+    product,
+    fetchProductById,
     saveProduct,
-    
+    updateProduct,
   } = useProduct();
 
   const { items } = useItem();
    const { units } = useUnits();
   
   const paintOptions = items.map((item) => ({ id: item.itemId, item: item.itemName }));
-  const unitOptions = units.map((unit) => ({ id: unit.unitId, unit: unit.unitName }));
+  const unitOptions  = units.map((unit) => ({ id: unit.unitId, unit: unit.unitName }));
   
-  //const [products, setproducts] = useState<Product[]>([]);
-  //const [isLoading, setIsLoading] = useState<boolean>(true);
+  //const [product, setproduct] = useState<GetProduct>();
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const [form, setForm] = useState<Product>(INITIAL_FORM_STATE);
   const [isEditing, setIsEditing] = useState(false);
@@ -59,22 +61,80 @@ const ProductComponent: React.FC = () => {
 
 const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
+
+useEffect(() => {
+  if (!id) {
+    setIsLoading(false);
+    return;
+  }
+
+  setIsLoading(true);
+  let active = true;
+
+  void (async () => {
+  
+    await fetchProductById(Number(id));
+ 
+    if (active) {
+      setIsLoading(false);
+    }
+  })();
+  
+  return () => {
+    active = false;
+  };
+}, [id, fetchProductById]);
+
+useEffect(() => {
+  if (!id || !product) return;
+console.log("Fetched product:", product);
+  const productData = product as typeof product & {
+    item?: { itemId?: string | number };
+    unit?: { unitId?: string | number };
+    salesPrice?: string | number;
+    imageUrl?: string;
+  };
+  const responseProductId = Number(productData.productId);
+  if (Number.isFinite(responseProductId) && responseProductId !== Number(id)) return;
+
+  const itemId = productData.itemId ?? productData.item?.itemId ?? "";
+  const unitId = productData.unitId ?? productData.unit?.unitId ?? "";
+  const imagePath = productData.imagePath ?? productData.imageUrl ?? "";
+  setForm({
+    ...INITIAL_FORM_STATE,
+    ...productData,
+    productId: Number(productData.productId ?? id),
+    itemId: itemId === "" ? "" : String(itemId),
+    unitId: unitId === "" ? "" : String(unitId),
+    stockQuantity: productData.stockQuantity ?? "",
+    costPrice: productData.costPrice ?? "",
+    salePrice: productData.salePrice ?? productData.salesPrice ?? "",
+    description: productData.description ?? "",
+    imagePath,
+  });
+  setIsEditing(true);
+  setImage(
+    imagePath
+      ? { name: imagePath.split("/").pop() || "Product image", dataUrl: "" }
+      : null
+  );
+}, [product, id]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    const { name, value, type } = e.target;
+    const { name, id: inputId, value, type } = e.target;
+    const field = name || inputId;
+    if (!field) return;
+
     if (type === "number") {
       setForm((prev) => ({
         ...prev,
-        [name]: value === "" ? "" : Number(value),
+        [field]: value === "" ? "" : Number(value),
       }));
       return;
     }
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleNew = () => {
@@ -88,18 +148,20 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
   };
 
   const handleSave = async () => {
-
-    if(form.itemId === "0" || form.itemId == "" ) {
-      setError("Select Item")
+    setIsLoading(true);
+    if(form.itemId === "0" || form.itemId === "" ) {
+      setIsLoading(false);
+      setError("Select Item");
       return;
     }
 
-    if(form.unitId === "0" || form.unitId == "" ) {
-      setError("Select Unit")
+    if(form.unitId === "0" || form.unitId === "" ) {
+      setIsLoading(false);
+      setError("Select Unit");
       return;
     }
-try{
-  const payload = {
+  try{
+    const payload = {
     itemId: String(form.itemId),
     unitId: String(form.unitId),
     category: form.category,
@@ -111,16 +173,21 @@ try{
     imagePath: form.imagePath || "",
   };
 
-  const success = await saveProduct(isEditing ? form.productId : null, payload, tempFile);
-  if (success) {
-    handleNew();
-  }
-  navigate("/product");
-}catch (error) {
-  console.error("Error saving product:", error);
-  setError("Failed to save product. Please try again.");
-  navigate("/productAddNew");
-}
+  const success = id
+    ? await updateProduct(Number(id), payload, tempFile)
+    : await saveProduct(payload, tempFile);
+    if (success) {
+      handleNew();
+      navigate("/product");
+    }
+  
+    }catch (error) {
+      console.error("Error saving product:", error);
+      setError("Failed to save product. Please try again.");
+      //navigate("/productAddNew");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleChooseImageClick = () => {
@@ -165,7 +232,7 @@ try{
       <div className="mx-auto max-w-7xl space-y-4">
          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
             
-                <PageTitle title="Add New Product"/>
+                <PageTitle title={isEditing ? `Edit Product` : `Add New Product`}/>
             
                 <button
             type="button"
@@ -189,6 +256,7 @@ try{
                 name="itemId"
                 value={form.itemId ?? ""}
                 onChange={handleChange}
+                disabled={isEditing}
                 className="h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
               >
                 <option value="">Select an item</option>
@@ -206,6 +274,7 @@ try{
                 name="unitId"
                 value={form.unitId ?? ""}
                 onChange={handleChange}
+                disabled={isEditing}
                 className="h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
               >
                 <option value="">Select a unit</option>
@@ -298,7 +367,7 @@ try{
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-4 flex min-h-[120px] items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white text-sm text-slate-400">
+                  <div className="mt-4 flex min-h-30 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white text-sm text-slate-400">
                     No image selected yet
                   </div>
                 )}
@@ -321,7 +390,7 @@ try{
                 onClick={handleSave}
                 className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
               >
-                {isEditing ? "Update" : "Save product"}
+                {isLoading ? "Loading..." : (isEditing ? "Edit product" : "Save product")}
               </button>
             </div>
           </div>

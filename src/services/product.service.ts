@@ -5,6 +5,7 @@ import type {
   PaintUnitOption,
   CreateProduct,
   UpdateProduct,
+  GetProduct,
 } from "../types/product";
 import type { ApiResponse } from "./apiResponse";
 
@@ -17,14 +18,13 @@ export const ProductService = {
     return response.data;
   },
 
-  getById: async (id: number): Promise<ApiResponse<Product>> => {
-    const response = await api.get<ApiResponse<Product>>(`/admin/products/${id}`);
+  getById: async (id: number): Promise<ApiResponse<GetProduct>> => {
+    const response = await api.get<ApiResponse<GetProduct>>(`/admin/products/${id}`);
     return response.data;
   },
 
-  // 1. CREATE METHOD (FormData ဖြင့် JSON Data + File ပို့ခြင်း)
   create: async (
-    payload: any,
+    payload: CreateProductRequest,
     imageFile?: File | null
   ): Promise<ApiResponse<Product>> => {
     const formData = new FormData();
@@ -53,7 +53,7 @@ export const ProductService = {
   // 2. UPDATE METHOD (FormData ဖြင့် JSON Data + File ပို့ရန် ပြင်ဆင်ထားပါသည်)
   update: async (
     productId: number,
-    data: any,
+    data: UpdateProductRequest,
     imageFile?: File | null
   ): Promise<ApiResponse<UpdateProduct>> => {
     const formData = new FormData();
