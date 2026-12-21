@@ -23,6 +23,11 @@ export const ProductService = {
     return response.data;
   },
 
+  searchByProductName: async(productName: string): Promise<ApiResponse<Product[]>> => {
+    const response = await api.get<ApiResponse<Product[]>>(`/admin/products/search?name=${encodeURIComponent(productName)}`);
+    return response.data;
+  },
+
   create: async (
     payload: CreateProductRequest,
     imageFile?: File | null

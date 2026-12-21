@@ -22,9 +22,7 @@ export default function PurchasePage() {
   const { units, loading: unitLoading, error: unitError, setError: setUnitError } = useUnits();
   const {
     createPurchase,
-
-    searchResults = [],
-   // isLoading: purchaseListLoading,
+    searchResults,
     error: purchaseError,
   } = usePurchase();
 

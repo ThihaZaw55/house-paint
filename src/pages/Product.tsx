@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import PageTitle from "../components/ui/PageTitle";
 import type { Product } from "../types/product";
 import useProduct from "@/hooks/useProduct";
@@ -6,6 +6,7 @@ import ErrorPopup from "../components/ui/ErrorPopup";
 import SuccessPopup from "../components/ui/SuccessPopup";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ProductService } from "@/services/product.service";
 
 const PAGE_SIZE = 10;
 
@@ -13,6 +14,8 @@ const ProductComponent: React.FC = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchProducts, setSearchProducts] = useState<Product[]>([]);
+
   const {
     products,
     isLoading,
@@ -22,6 +25,33 @@ const ProductComponent: React.FC = () => {
     setMessage,
     deleteProduct,
   } = useProduct();
+
+  
+ 
+useEffect(() => {
+  const timer = setTimeout(async () => {
+    try {
+      if (search.trim() === "") {
+        const response = await ProductService.getAll();
+        setSearchProducts(response.data);
+        return;
+      }
+
+      const response = await ProductService.searchByProductName(search);
+      setSearchProducts(response.data);
+
+      console.log(response.data);
+
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    }
+  }, 300);
+
+  // Cleanup function
+  return () => clearTimeout(timer);
+
+}, [search]);
+
 
   const handleEdit = (id: number) => {
     navigate(`/productAddNew/${id}`);
@@ -113,10 +143,7 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
               <input
                 type="search"
                 value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setCurrentPage(1);
-                }}
+                onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search products..."
                 className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
               />

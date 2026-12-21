@@ -44,6 +44,19 @@ export default function useProduct(){
         }
     }, [handleError]);
 
+    const searchProductsByName = useCallback(async (productName: string ) => {
+        try{
+            setError(null);
+            setIsLoading(true);
+            const response = await ProductService.searchByProductName(productName);
+            setProducts(response.data || []);
+        }catch(err){
+            handleError(err, "Failed to search products");
+        }finally {
+            setIsLoading(false);
+        }
+    }, [handleError]);
+
     useEffect(() => {
         fetchProducts();
     }, [fetchProducts]);
@@ -107,6 +120,7 @@ export default function useProduct(){
         setMessage,
         fetchProducts,
         fetchProductById,
+        searchProductsByName,
         saveProduct,
         updateProduct,
         deleteProduct

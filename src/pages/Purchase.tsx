@@ -56,7 +56,6 @@ export default function PurchasePage() {
   //     ),
   //   [products, selectedItemId, selectedUnitId],
   // );
-
   // const itemUnitOptions = useMemo(
   //   () => products.filter((product) => String(product.itemId) === selectedItemId),
   //   [products, selectedItemId],
@@ -74,7 +73,6 @@ export default function PurchasePage() {
 
   // const getUnitName = (unitId: string | number) =>
   //   units.find((unit) => String(unit.unitId) === String(unitId))?.unitName ?? String(unitId);
-
   // const resetEntryForm = () => {
   //   setSelectedItemId("");
   //   setSelectedUnitId("");
