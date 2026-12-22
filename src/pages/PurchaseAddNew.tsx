@@ -267,73 +267,6 @@ export default function PurchasePage() {
         />
         <SuccessPopup message={message} setMessage={setMessage} />
 
-        {/* Filters Section */}
-        {/* <section className="rounded-2xl border border-slate-300 shadow-2xl shadow-slate-950/30">
-          <div className="px-5 py-5">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <div>
-                <h2 className="text-xl font-bold">Filters</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setDateFilter("");
-                  setSupplierFilter("");
-                  setpurchaseIdFilter("");
-                }}
-                className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium hover:border-slate-700"
-              >
-                Clear All
-              </button>
-            </div>
-
-            <div className="mt-4 grid gap-3 md:grid-cols-4">
-              <label className="space-y-2 text-sm">
-                <span className="font-medium">Date</span>
-                <input
-                  type="date"
-                  value={dateFilter}
-                  onChange={(event) => setDateFilter(event.target.value)}
-                  className={fieldClassName}
-                />
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium">Supplier Name</span>
-                <input
-                  type="text"
-                  value={supplierFilter}
-                  onChange={(event) => setSupplierFilter(event.target.value)}
-                  placeholder="Search supplier"
-                  className={fieldClassName}
-                />
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium">Purchase ID</span>
-                <input
-                  type="text"
-                  value={purchaseIdFilter}
-                  onChange={(event) => setpurchaseIdFilter(event.target.value)}
-                  placeholder="Search Purchase ID"
-                  className={fieldClassName}
-                />
-              </label>
-
-              <div className="flex items-end xl:col-span-1">
-                <button
-                  type="button"
-                  onClick={handleSearchPurchase}
-                  disabled={purchaseListLoading}
-                  className="h-11 w-full rounded-xl bg-blue-500 px-4 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:bg-blue-700 disabled:opacity-60"
-                >
-                  {purchaseListLoading ? "Searching..." : "Search Purchases"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </section> */}
-
         {/* Purchase Entry Section */}
         <section className="rounded-2xl border border-slate-800 p-5 shadow-2xl shadow-slate-950/30 md:p-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -504,7 +437,7 @@ export default function PurchasePage() {
                         <button
                           type="button"
                           onClick={() => removeItemFromCart(item.id)}
-                          className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-200 transition hover:bg-red-500/20"
+                          className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-600"
                         >
                           Remove
                         </button>

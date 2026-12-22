@@ -45,7 +45,7 @@ useEffect(() => {
     } catch (error) {
       console.error("Error fetching products:", error);
     }
-  }, 300);
+  }, 1000);
 
   // Cleanup function
   return () => clearTimeout(timer);

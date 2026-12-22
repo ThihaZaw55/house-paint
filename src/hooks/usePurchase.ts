@@ -1,7 +1,7 @@
 import { PurchaseService } from "@/services/purchase.service";
 import type { CreatePurchase, Purchase, PurchaseItemTable, PurchaseSearch } from "@/types/purchase";
 import type { AxiosError } from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export default function usePurchase() {
     const [purchases, setPurchases] = useState<Purchase[]>([]);
@@ -10,7 +10,7 @@ export default function usePurchase() {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [message, setMessage] = useState<string | null>(null);
 
-    const fetchPurchases = async () => {
+    const fetchPurchases = useCallback(async () => {
         setError(null);
         setIsLoading(true);
         try {
@@ -25,11 +25,11 @@ export default function usePurchase() {
         } finally {
             setIsLoading(false);
         }
-    }
+    },[])
 
     useEffect(() => {
         fetchPurchases();
-    }, []);
+    }, [fetchPurchases]);
 
     const createPurchase = async (data: CreatePurchase) => {
         try{
@@ -70,5 +70,5 @@ export default function usePurchase() {
         }
 
     }
-    return { purchases, createPurchase, search,searchResults, error, isLoading, message };
+    return { purchases, fetchPurchases, createPurchase, search,searchResults, error, isLoading, message };
 }
