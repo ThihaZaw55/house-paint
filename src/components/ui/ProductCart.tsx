@@ -108,7 +108,7 @@ export default function ProductCard(props: ProductCardProps) {
           type="button"
           onClick={handleCart}
           disabled={soldOut}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:from-blue-700 hover:to-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 transition duration-300 hover:-translate-y-1 hover:shadow-xl px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <ShoppingCart size={18} />
           {soldOut ? "Unavailable" : "Add to Cart"}

@@ -1,7 +1,7 @@
 import { ItemService } from "../services/item.service";
 import type { Item } from "../types/item";
 import type { AxiosError } from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export default function useItem() {
   const [items, setItems] = useState<Item[]>([]);
@@ -9,7 +9,7 @@ export default function useItem() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
+  const fetchItems = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -22,11 +22,11 @@ export default function useItem() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchItems();
-  }, []);
+  }, [fetchItems]);
 
   // CREATE / UPDATE
   const saveItem = async (id: number | null, data: { itemName: string }) => {

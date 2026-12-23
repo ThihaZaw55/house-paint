@@ -5,6 +5,7 @@ import type { Unit } from "../types/unit";
 import Input from "../components/forms/Input";
 import ErrorPopup from "@/components/ui/ErrorPopup";
 import SuccessPopup from "@/components/ui/SuccessPopup";
+import UnitRow from "@/components/commons/UnitRow";
 
 export const UnitPage: React.FC = () => {
   const [formData, setFormData] = useState({ unitName: "" });
@@ -21,7 +22,7 @@ export const UnitPage: React.FC = () => {
       setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
     }
   };
-
+  console.log("Units in render:"); // Debugging log
   const handleNew = () => {
     setFormData({ unitName: "" });
     setEditId(null);
@@ -110,7 +111,7 @@ export const UnitPage: React.FC = () => {
               disabled={actionLoading}
               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
             >
-              {actionLoading ? "Processing..." : editId !== null ? "Update Unit" : "Add Unit"}
+              {actionLoading ? "Processing..." : editId !== null ? "Edit Unit" : "Add Unit"}
             </button>
           </div>
         </form>
@@ -148,31 +149,7 @@ export const UnitPage: React.FC = () => {
                 </tr>
               ) : (
                 units.map((item) => (
-                  <tr
-                    key={item.unitId}
-                    className={editId === item.unitId ? "bg-blue-50/50 transition-colors" : "transition-colors hover:bg-slate-50"}
-                  >
-                    <td className="py-3.5 px-5 font-mono text-xs font-semibold w-24">#{item.unitId}</td>
-                    <td className="py-3.5 px-5 font-medium">{item.unitName}</td>
-                    <td className="py-3.5 px-5 text-right w-40">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleEdit(item)}
-                          className="px-2.5 py-1.5 text-xs text-slate-600 hover:text-blue-600"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item.unitId!)}
-                          className="px-2.5 py-1.5 text-xs text-slate-600 hover:text-red-600"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                  <UnitRow key={item.unitId} itemId={item.unitId} unit={item} editId={editId} onEdit={handleEdit} onDelete={handleDelete} />
                 ))
               )}
             </tbody>

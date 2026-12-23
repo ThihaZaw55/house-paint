@@ -5,6 +5,7 @@ import useItem from "../hooks/useItem";
 import Input from "../components/forms/Input";
 import ErrorPopup from "../components/ui/ErrorPopup";
 import SuccessPopup from "../components/ui/SuccessPopup";
+import ItemRow from "@/components/commons/ItemRow";
 
 const ItemPage: React.FC = () => {
   const {
@@ -128,7 +129,7 @@ const ItemPage: React.FC = () => {
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                 </svg>
               )}
-              {loading ? "Processing..." : editId !== null ? "Update Item" : "Add Item"}
+              {loading ? "Processing..." : editId !== null ? "Edit Item" : "Add Item"}
             </button>
           </div>
         </form>
@@ -172,40 +173,8 @@ const ItemPage: React.FC = () => {
                 </tr>
               ) : (
                 items.map((item) => (
-                  <tr
-                    key={item.itemId}
-                    className={editId === item.itemId ? "bg-blue-50/50 transition-colors" : "transition-colors hover:bg-slate-50"}
-                  >
-                    <td className="py-3.5 px-5 font-mono text-xs font-semibold text-slate-500 w-24">#{item.itemId}</td>
-                    <td className="py-3.5 px-5 font-medium text-slate-800">
-                      <div className="flex items-center gap-2">
-                        <span>{item.itemName}</span>
-                        {editId === item.itemId && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-800">
-                            Editing
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-5 text-right w-40">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleEdit(item)}
-                          className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors border border-transparent hover:border-blue-200"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item.itemId!)}
-                          className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors border border-transparent hover:border-red-200"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                  console.log("Rendering ItemRow for item:", item), // Debugging log
+                 <ItemRow key={item.itemId} itemId={item.itemId} item={item} editId={editId} onEdit={handleEdit} onDelete={handleDelete} />
                 ))
               )}
             </tbody>

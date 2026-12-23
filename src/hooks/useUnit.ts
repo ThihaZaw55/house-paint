@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Unit } from "../types/unit";
 import { UnitService } from "../services/unit.service";
 import type { AxiosError } from "axios";
@@ -10,11 +10,12 @@ export function useUnits() {
   const [error, setError] = useState<string | null>(null);
 
   // READ
-  const fetchUnits = async () => {
+  const fetchUnits = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const response = await UnitService.getUnits();
+      console.log("Fetched Units: render",); // Debugging log
       setUnits(response.data || []);
     } catch (err) {
       const axiosError = err as AxiosError<{ message?: string }>;
@@ -22,11 +23,11 @@ export function useUnits() {
     } finally {
       setLoading(false);
     }
-  };
+  },[]);
 
   useEffect(() => {
     fetchUnits();
-  }, []);
+  }, [fetchUnits]);
 
   // CREATE / UPDATE
   const saveUnit = async (id: number | null, data: { unitName: string }) => {
