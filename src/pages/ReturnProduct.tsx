@@ -1,20 +1,10 @@
 import { useMemo, useState, type FormEvent } from "react";
 import PageTitle from "../components/ui/PageTitle";
 import type { PaymentSearchResult } from "../types/payment";
-import { ReturnProductService } from "@/services/returnProduct.service";
+import { ReturnProductService } from "@/services/productReturn.service";
+import type { ReturnRecord } from "@/types/productReturn";
 
 type ReturnQuantity = Record<string, number>;
-
-type ReturnRecord = {
-  invoice: string;
-  customerName: string;
-  saleDate: string;
-  reason: string;
-  itemCount: number;
-  quantity: number;
-  refundAmount: number;
-  createdAt: string;
-};
 
 const RETURN_HISTORY_KEY = "house-paint-return-history";
 
@@ -133,12 +123,17 @@ const ReturnProduct: React.FC = () => {
     const record: ReturnRecord = {
       invoice: selectedInvoice.invoice || "-",
       customerName: selectedInvoice.customerName || "Walk-in Customer",
-      saleDate: selectedInvoice.saleDate || selectedInvoice.paymentDate || "-",
-      reason,
-      itemCount: refundSummary.itemCount,
-      quantity: refundSummary.quantity,
+      returnDate: selectedInvoice.saleDate || selectedInvoice.paymentDate || "-",
       refundAmount: refundSummary.amount,
-      createdAt: new Date().toLocaleString(),
+      returnProducts: selectedRows
+        .map((row, index) => {
+          const key = getRowKey(row, index);
+          return {
+            productName: row.itemName || "-",
+            returnQuantity: returnQuantities[key] || 0,
+            returnPrice: row.salesPrice || 0
+          };
+        })
     };
 
     const nextHistory = [record, ...history];
@@ -325,10 +320,10 @@ const ReturnProduct: React.FC = () => {
             </div>
             <div className="divide-y divide-slate-100">
               {history.slice(0, 5).map((record, index) => (
-                <div key={`${record.invoice}-${record.createdAt}-${index}`} className="grid gap-2 px-5 py-3 text-sm sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-center">
-                  <div><span className="font-semibold text-slate-800">{record.invoice}</span><div className="text-xs text-slate-500">{record.createdAt}</div></div>
+                <div key={`${record.invoice}-${index}`} className="grid gap-2 px-5 py-3 text-sm sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-center">
+                  <div><span className="font-semibold text-slate-800">{record.invoice}</span><div className="text-xs text-slate-500">{}</div></div>
                   <div className="text-slate-600">{record.customerName}</div>
-                  <div className="text-slate-600">{record.reason} • {record.quantity} item(s)</div>
+                  <div className="text-slate-600">{record.returnProducts.length} item(s)</div>
                   <div className="font-bold text-red-600">{record.refundAmount.toLocaleString()} Ks</div>
                 </div>
               ))}

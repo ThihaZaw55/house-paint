@@ -1,4 +1,4 @@
-import type { getReturnProduct, requestReturnProduct, searchReturnProduct } from "@/types/returnProduct";
+import type { getReturnProduct, requestReturnProduct, searchReturnProduct } from "@/types/productReturn";
 import type { ApiResponse } from "./apiResponse";
 import api from "./api";
 
@@ -13,7 +13,7 @@ export const ReturnProductService = {
         return response.data;
     },
 
-    returnProduct: async (data: requestReturnProduct): Promise<ApiResponse<getReturnProduct[]>> => {
+    saveProductReturn: async (data: requestReturnProduct): Promise<ApiResponse<getReturnProduct[]>> => {
         const response = await api.post<ApiResponse<getReturnProduct[]>>("/returnproduct", {data});
         return response.data;
     }

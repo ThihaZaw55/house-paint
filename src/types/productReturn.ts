@@ -32,3 +32,17 @@ export interface requestReturnProduct{
     returnQuantity: number;
     returnPrice: number;
 }
+
+export interface ReturnRecord {
+  invoice: string;
+  customerName: string;
+  returnDate: string;
+  refundAmount: number;
+  returnProducts: ReturnProductItem[];
+};
+
+export interface ReturnProductItem{
+    productName: string;
+    returnQuantity: number;
+    returnPrice: number;
+}
