@@ -12,9 +12,9 @@ import { HashRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import PersonalInfoPage from "./pages/PersonalInfoPage";
 import Voucher from "./pages/Voucher";
-import ReturnProduct from "./pages/ReturnProduct";
 import ProductAddNew from "./pages/ProductAddNew";
 import PurchaseAddNew from "./pages/PurchaseAddNew";
+import ProductReturn from "./pages/ProductReturn";
 
 export default function App() {
   return (
@@ -27,12 +27,13 @@ export default function App() {
             <Route path="item" element={<Item />}></Route>
             <Route path="product" element={<Product />}></Route>
             <Route path="purchase" element={<Purchase />}></Route>
+            <Route path="purchaseAddNew/:id" element={<PurchaseAddNew key="edit" />}></Route>
             <Route path="productlist" element={<Sale />}></Route>
             <Route path="payment" element={<Payment />}></Route>
             <Route path="income" element={<Income />}></Route>
             <Route path="personalInfoPage" element={<PersonalInfoPage />}></Route>
             <Route path="voucher" element={<Voucher />}></Route>
-            <Route path="returnProduct" element={<ReturnProduct />}></Route>
+            <Route path="returnProduct" element={<ProductReturn />}></Route>
             <Route path="productAddNew" element={<ProductAddNew />} key="new"></Route>
             <Route path="productAddNew/:id" element={<ProductAddNew key="edit"/>}></Route>
             <Route path="purchaseAddNew" element={<PurchaseAddNew />}></Route>

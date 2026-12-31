@@ -173,8 +173,7 @@ const ItemPage: React.FC = () => {
                 </tr>
               ) : (
                 items.map((item) => (
-                  console.log("Rendering ItemRow for item:", item), // Debugging log
-                 <ItemRow key={item.itemId} itemId={item.itemId} item={item} editId={editId} onEdit={handleEdit} onDelete={handleDelete} />
+                 <ItemRow key={item.itemId} item={item} editId={editId} onEdit={handleEdit} onDelete={handleDelete} />
                 ))
               )}
             </tbody>

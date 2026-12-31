@@ -102,7 +102,7 @@ export default function Payment() {
       paymentMethod: selectedPaymentMethod,
        status: "COMPLETED",
        note: phone.trim() ? `Customer phone: ${phone.trim()}` : "Walk-in sale",
-      totalAmount: Number(total.toFixed(2)),
+       discountPrice: Number(discount.toFixed(2)),
       amount: Number(cash.toFixed(2)),
       changeAmount: Number(change.toFixed(2)),
       items: cart.map((item) => ({
@@ -110,7 +110,7 @@ export default function Payment() {
         quantity: Number(item.qty),
         costPrice: Number((item.costPrice ?? item.price ?? 0).toFixed(2)),
         salesPrice: Number(item.price.toFixed(2)),
-        discountPrice: 0,
+        
       })),
     };
 
@@ -189,7 +189,7 @@ export default function Payment() {
       <PageTitle title="Payments" />
 
 {/* Filters Section */}
-        <section className="rounded-2xl border border-slate-300 shadow-2xl shadow-slate-950/30">
+        <section className="rounded-2xl border border-slate-300">
           <div className="px-5 py-5">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <h2 className="text-xl font-bold">Filters</h2>
@@ -279,7 +279,7 @@ export default function Payment() {
                   </div>
                 )}
 
-                <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+                <table className="w-full border-collapse text-left text-sm border border-slate-300">
                   <thead className="sticky top-0 bg-slate-950 text-xs uppercase tracking-[0.12em] text-slate-400">
                     <tr>
                       <th className="px-4 py-3">Payment Date</th>
@@ -342,8 +342,8 @@ export default function Payment() {
           </div>
         )}
 
-      <div className="mt-8 grid md:grid-cols-2 gap-8">
-        <div className="bg-white p-6 rounded-xl shadow">
+      <div className="mt-8 grid md:grid-cols-2 gap-8 rounded-lg">
+        <div className="bg-white p-6 rounded-xl shadow border border-slate-300">
           <h2 className="text-xl font-semibold mb-4">Order Items</h2>
 
           {cart.length === 0 ? (
@@ -376,7 +376,7 @@ export default function Payment() {
           }
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow space-y-4">
+        <div className="bg-white p-6 rounded-xl shadow space-y-4 border border-slate-300">
           <h2 className="text-xl font-semibold">Customer Info</h2>
 
           <div className="grid gap-4 sm:grid-cols-2">

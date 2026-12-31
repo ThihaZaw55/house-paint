@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ErrorPopup from "../components/ui/ErrorPopup";
 import SuccessPopup from "../components/ui/SuccessPopup";
 import useItem from "../hooks/useItem";
@@ -8,7 +8,7 @@ import usePurchase from "@/hooks/usePurchase";
 import type { CreatePurchase, PurchaseCartItem } from "@/types/purchase";
 import PageTitle from "@/components/ui/PageTitle";
 import { ArrowLeftToLine } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const fieldClassName =
   "h-11 w-full rounded-xl border border-slate-500 px-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-blue-400  focus:ring-2 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-60";
@@ -17,12 +17,16 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 export default function PurchasePage() {
   const navigate = useNavigate();
+  const { id } = useParams();
   const { products, isLoading: productsLoading } = useProduct();
   const { items, loading: itemLoading, error: itemError, setError: setItemError } = useItem();
   const { units, loading: unitLoading, error: unitError, setError: setUnitError } = useUnits();
   const {
+    purchases,
     createPurchase,
+    updatePurchase,
     searchResults,
+    isLoading: purchaseListLoading,
     error: purchaseError,
   } = usePurchase();
 
@@ -40,6 +44,41 @@ export default function PurchasePage() {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [loadedPurchaseId, setLoadedPurchaseId] = useState("");
+
+  useEffect(() => {
+    if (!id) {
+      setLoadedPurchaseId("");
+      return;
+    }
+    if (loadedPurchaseId === id || productsLoading || itemLoading || unitLoading || purchaseListLoading) return;
+
+    const purchase = purchases.find((entry) => entry.purchaseId === Number(id));
+    if (!purchase) {
+      setError("Purchase not found.");
+      return;
+    }
+
+    setPurchaseDate(purchase.purchaseDate || today());
+    setSupplierName(purchase.supplierName || "");
+    setCart((purchase.purchaseItems ?? []).map((purchaseItem, index) => {
+      const product = products.find((entry) => entry.productId === purchaseItem.productId);
+      const itemName = items.find((entry) => String(entry.itemId) === String(product?.itemId))?.itemName;
+      const unitName = units.find((entry) => String(entry.unitId) === String(product?.unitId))?.unitName;
+
+      return {
+        id: `${purchaseItem.productId}-${index}`,
+        productId: purchaseItem.productId,
+        itemName: itemName ?? String(product?.itemId ?? purchaseItem.productId),
+        unitName: unitName ?? String(product?.unitId ?? "Unit"),
+        quantity: Number(purchaseItem.buyQuantity),
+        costPrice: Number(purchaseItem.costPrice),
+        salePrice: Number(purchaseItem.salePrice),
+        purchaseDate: purchase.purchaseDate,
+      };
+    }));
+    setLoadedPurchaseId(id);
+  }, [id, loadedPurchaseId, purchases, products, items, units, productsLoading, itemLoading, unitLoading, purchaseListLoading]);
   
   const selectedProduct = useMemo(
     () =>
@@ -225,12 +264,18 @@ export default function PurchasePage() {
     };
 
     try {
-      const success = await createPurchase(payload);
+      const success = id
+        ? await updatePurchase(Number(id), payload)
+        : await createPurchase(payload);
       if (success) {
-        setMessage("Purchase saved successfully.");
-        setCart([]);
-        setSupplierName("");
-        resetEntryForm();
+        if (id) {
+          navigate("/purchase");
+        } else {
+          setMessage("Purchase saved successfully.");
+          setCart([]);
+          setSupplierName("");
+          resetEntryForm();
+        }
       }
     } catch (err) {
       console.error("Error saving purchase:", err);
@@ -245,7 +290,7 @@ export default function PurchasePage() {
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           
-          <PageTitle title="Add Purchases"/>
+          <PageTitle title={id ? "Edit Purchase" : "Add Purchases"}/>
 
           <button
             type="button"
@@ -469,7 +514,7 @@ export default function PurchasePage() {
               onClick={handleSavePurchase}
               className="rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-blue-700"
             >
-              Save Purchase
+              {id ? "Update Purchase" : "Save Purchase"}
             </button>
           </div>
         </section>

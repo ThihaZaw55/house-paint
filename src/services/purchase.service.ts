@@ -14,6 +14,11 @@ export const PurchaseService = {
     return response.data;
   },
 
+  getById: async (id: number): Promise<ApiResponse<Purchase>> => {
+    const response = await api.get<ApiResponse<Purchase>>(`/admin/purchase/${id}`);
+    return response.data;
+  },
+
   create: async (data: CreatePurchase): Promise<ApiResponse<CreatePurchase>> => {
     const response = await api.post<ApiResponse<CreatePurchase>>("/admin/purchase", data);
     return response.data;

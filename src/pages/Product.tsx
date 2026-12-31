@@ -5,7 +5,7 @@ import useProduct from "@/hooks/useProduct";
 import ErrorPopup from "../components/ui/ErrorPopup";
 import SuccessPopup from "../components/ui/SuccessPopup";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search, SquarePen, Trash } from "lucide-react";
 import { ProductService } from "@/services/product.service";
 
 const PAGE_SIZE = 10;
@@ -223,21 +223,22 @@ const BASE_URL = import.meta.env.VITE_API_URL_IMAGE || "http://localhost:8080";
                         <td className="p-3 text-center">
                           <div className="flex justify-center gap-2">
                             <button
-                              type="button"
-                              onClick={() => handleEdit(item.productId)}
-                              className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-amber-600"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(item.productId)}
-                              className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-600"
-                            >
-                              Delete
-                            </button>
+                          type="button"
+                          onClick={() => handleEdit(item.productId)}
+                          className="px-2 py-1.5 text-xs font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors border border-transparent hover:border-blue-200"
+                        >
+                          <SquarePen className="w-4 h-4 mr-1" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item.productId)}
+                          className="px-2 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors border border-transparent hover:border-red-200"
+                        >
+                          <Trash className="w-4 h-4" />
+                        </button>
                           </div>
                         </td>
+                   
                       </tr>
                     );
                   })

@@ -22,7 +22,6 @@ export const UnitPage: React.FC = () => {
       setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
     }
   };
-  console.log("Units in render:"); // Debugging log
   const handleNew = () => {
     setFormData({ unitName: "" });
     setEditId(null);
@@ -149,7 +148,7 @@ export const UnitPage: React.FC = () => {
                 </tr>
               ) : (
                 units.map((item) => (
-                  <UnitRow key={item.unitId} itemId={item.unitId} unit={item} editId={editId} onEdit={handleEdit} onDelete={handleDelete} />
+                  <UnitRow key={item.unitId} unit={item} editId={editId} onEdit={handleEdit} onDelete={handleDelete} />
                 ))
               )}
             </tbody>

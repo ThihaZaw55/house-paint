@@ -33,8 +33,6 @@ export default function useProduct(){
             setError(null);
             setIsLoading(true);
             const response = await ProductService.getById(productId);
-            // Some API endpoints return { data: product }, while others return
-            // the product object directly.
             const productData = response?.data ?? response;
             setProduct(productData as GetProduct);
         }catch(err){

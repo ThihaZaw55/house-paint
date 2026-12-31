@@ -3,7 +3,6 @@ export interface CheckoutSaleItemRequest {
   quantity: number;
   costPrice: number;
   salesPrice: number;
-  discountPrice?: number;
 }
 
 export interface CompleteSaleRequest {
@@ -15,7 +14,7 @@ export interface CompleteSaleRequest {
   paymentMethod: string;
   status: string;
   note?: string;
-  totalAmount: number;
+  discountPrice: number,
   amount: number;
   changeAmount: number;
   items: CheckoutSaleItemRequest[];
@@ -25,7 +24,6 @@ export interface CompleteSaleResponse {
   saleId?: string | number;
   paymentId?: string | number;
   invoiceUuid?: string;
-  totalAmount?: number;
   changeAmount?: number;
 }
 
@@ -41,7 +39,6 @@ export interface VoucherItemResponse {
   quantity: number;
   salesPrice: number;
   discountPrice: number;
-  lineTotal: number;
 }
 
 export interface VoucherResponse {
@@ -54,7 +51,6 @@ export interface VoucherResponse {
   paymentDate: string;
   paymentMethod: string;
   status: string;
-  totalAmount: number;
   amountPaid: number;
   changeAmount: number;
   note: string;
@@ -70,6 +66,7 @@ export interface PaymentSearchRequest {
 export interface PaymentSearchResult {
   saleId?: string | number;
   saleItemId?: string | number;
+  productId?: number;
   invoice?: string;
   paymentId?: string | number;
   paymentDate?: string;
@@ -79,7 +76,6 @@ export interface PaymentSearchResult {
   paymentMethod?: string;
   status?: string;
   amountPaid?: number;
-  totalAmount?: number;
   itemName?: string,
 	quantity?: number,
 	salesPrice?: number

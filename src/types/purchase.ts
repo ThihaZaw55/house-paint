@@ -23,6 +23,7 @@ export interface PurchaseSearch{
 
 export interface PurchaseItemTable {
     purchaseItemId?: number;
+    purchaseId?: number;
     productId: number;
     itemName: string;
     unitName: string;

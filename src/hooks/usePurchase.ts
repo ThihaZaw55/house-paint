@@ -27,6 +27,18 @@ export default function usePurchase() {
         }
     },[])
 
+    const fetchPurchaseById = useCallback(async (id: number) => {
+        try {
+            setError(null);
+            const response = await PurchaseService.getById(id);
+            return response.data;
+        } catch (err) {
+            const axiosError = err as AxiosError<{ message?: string }>;
+            setError(axiosError.response?.data?.message || "Failed to fetch purchase details");
+            return null;
+        }
+    }, []);
+
     useEffect(() => {
         fetchPurchases();
     }, [fetchPurchases]);
@@ -44,6 +56,42 @@ export default function usePurchase() {
             const axiosError = err as AxiosError<{ message?: string }>;
             const errorMessage = axiosError.response?.data?.message || "Failed to create purchase";
             setError(errorMessage);
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    const updatePurchase = async (id: number, data: CreatePurchase) => {
+        try {
+            setError(null);
+            setMessage(null);
+            setIsLoading(true);
+            const response = await PurchaseService.update(id, data);
+            setMessage(response.message);
+            await fetchPurchases();
+            return true;
+        } catch (err) {
+            const axiosError = err as AxiosError<{ message?: string }>;
+            setError(axiosError.response?.data?.message || "Failed to update purchase");
+            return false;
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    const deletePurchase = async (id: number) => {
+        try {
+            setError(null);
+            setMessage(null);
+            setIsLoading(true);
+            const response = await PurchaseService.delete(id);
+            setMessage(response.message);
+            await fetchPurchases();
+            return true;
+        } catch (err) {
+            const axiosError = err as AxiosError<{ message?: string }>;
+            setError(axiosError.response?.data?.message || "Failed to delete purchase");
+            return false;
         } finally {
             setIsLoading(false);
         }
@@ -70,5 +118,5 @@ export default function usePurchase() {
         }
 
     }
-    return { purchases, fetchPurchases, createPurchase, search,searchResults, error, isLoading, message };
+    return { purchases, fetchPurchases, fetchPurchaseById, createPurchase, updatePurchase, deletePurchase, search, searchResults, error, isLoading, message };
 }

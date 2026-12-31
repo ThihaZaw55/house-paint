@@ -3,7 +3,6 @@ import { SquarePen, Trash } from "lucide-react";
 import React from "react";
 
     interface UnitRowProps{
-        unitId: number;
         unit: Unit;
         editId: number | null;
         onEdit: (unit: Unit) => void;

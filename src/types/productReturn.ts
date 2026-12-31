@@ -1,29 +1,37 @@
+import type { PaymentSearchResult } from "./payment";
+
 export interface searchReturnProduct {
     paymentDate: string;
     invoice: string;
     customerName: string;
 }
 
-export interface getReturnProduct{
+export interface InvoiceItem {
+  productId: number;
+  name: string;
+  maxQty: number;
+  price: number;
+};
+
+export interface InvoiceData {
+  saleId: string;
+  customerName: string;
+  saleDate: string;
+  items: InvoiceItem[];
+};
+
+export interface getInvoice{
     paymentDate: string;
     invoice: string;
     customerName: string;
-    productName: string;
-    unitName: string;
-    returnQuantity: number | string;
-    returnPrice: number | string;
-    returnDate: string;
+    items: getItems[]
 }
 
-export interface getReturnProduct{
-    paymentDate: string;
-    invoice: string;
-    customerName: string;
+export interface getItems{
     productName: string;
     unitName: string;
-    returnQuantity: number | string;
-    returnPrice: number | string;
-    returnDate: string;
+    quantity: number | string;
+    salePrice: number | string;
 }
 
 export interface requestReturnProduct{
@@ -34,9 +42,21 @@ export interface requestReturnProduct{
 }
 
 export interface ReturnRecord {
+    invoice: string;
+    customerName: string;
+    refundAmount: number;
+  returnProducts: ProductReturnItemRequest[];
+}
+
+export interface ProductReturnItemRequest {
+  productId: number;
+  returnQuantity: number;
+  salePrice: number;
+}
+
+export interface getReturnProduct {
   invoice: string;
   customerName: string;
-  returnDate: string;
   refundAmount: number;
   returnProducts: ReturnProductItem[];
 };
@@ -46,3 +66,17 @@ export interface ReturnProductItem{
     returnQuantity: number;
     returnPrice: number;
 }
+
+export interface getReturnProductResponse {
+  invoice: string;
+  customerName: string;
+  refundAmount: number;
+  returnProducts: ReturnProductItem[];
+};
+
+export interface InvoiceGroup  {
+  invoice: string;
+  customerName: string;
+  saleDate: string;
+  items: PaymentSearchResult[];
+};

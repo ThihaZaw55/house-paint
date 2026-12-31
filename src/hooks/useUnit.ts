@@ -9,13 +9,11 @@ export function useUnits() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // READ
   const fetchUnits = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const response = await UnitService.getUnits();
-      console.log("Fetched Units: render",); // Debugging log
       setUnits(response.data || []);
     } catch (err) {
       const axiosError = err as AxiosError<{ message?: string }>;
@@ -29,8 +27,7 @@ export function useUnits() {
     fetchUnits();
   }, [fetchUnits]);
 
-  // CREATE / UPDATE
-  const saveUnit = async (id: number | null, data: { unitName: string }) => {
+  const saveUnit = useCallback(async (id: number | null, data: { unitName: string }) => {
     try {
       setError(null);
       let res;
@@ -41,22 +38,21 @@ export function useUnits() {
       }
       setMessage(res.message);
       await fetchUnits();
-      return true; // Success status ပြန်ပေးရန်
+      return true;
     } catch (err) {
       const axiosError = err as AxiosError<{ message?: string }>;
       setError(axiosError.response?.data?.message || "Failed to save unit");
       return false;
     }
-  };
+  },[]);
 
-  // DELETE
   const deleteUnit = async (id: number) => {
     try {
-      let res;
+      let res = null;
       setError(null);
       res = await UnitService.deleteUnit(id);
       setMessage(res.message);
-      await fetchUnits(); // Auto Refresh
+      await fetchUnits();
       return true;
     } catch (err) {
       const axiosError = err as AxiosError<{ message?: string }>;
